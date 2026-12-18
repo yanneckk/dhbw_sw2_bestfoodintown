@@ -1,5 +1,4 @@
 target/
-nachweise/*.md
 !nachweise/README.md
 data/osm/*
 !data/osm/testnetz-friedrichshafen.osm
