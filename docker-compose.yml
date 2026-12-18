@@ -1,5 +1,5 @@
 # Infrastructure for the MenuMatch prototypes.
-#   docker compose up -d            -> PostGIS (5432) and GraphHopper (8989)
+#   docker compose up -d            -> PostGIS (5433) and GraphHopper (8989)
 #   docker compose --profile app up -d --build -> additionally the MenuMatch application (8080)
 services:
   postgis:
@@ -10,7 +10,7 @@ services:
       POSTGRES_USER: menumatch
       POSTGRES_PASSWORD: menumatch
     ports:
-      - "5432:5432"
+      - "5433:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U menumatch -d menumatch"]
       interval: 5s

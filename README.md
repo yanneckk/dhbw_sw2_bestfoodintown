@@ -38,7 +38,7 @@ Linux / macOS / Git Bash:
 ```bash
 git clone https://github.com/yanneckk/dhbw_sw2_bestfoodintown.git
 cd dhbw_sw2_bestfoodintown
-docker compose up -d --build      # PostGIS (5432) und GraphHopper (8989)
+docker compose up -d --build      # PostGIS (5433) und GraphHopper (8989)
 ./mvnw spring-boot:run            # MenuMatch (8080), Flyway legt Schema und Demodaten an
 ```
 
@@ -58,6 +58,9 @@ docker compose up -d --build
 
 ### Hinweise fuer Windows
 
+- PostGIS aus Docker Compose ist auf Host-Port **5433** gemappt, damit es nicht mit einer lokal installierten
+  PostgreSQL-Instanz auf Port 5432 kollidiert (sonst Fehler "Passwort-Authentifizierung fuer Benutzer menumatch
+  fehlgeschlagen"). Eigener Port: Umgebungsvariable `MENUMATCH_DB_URL` setzen.
 - In PowerShell immer `.\mvnw.cmd` statt `./mvnw` verwenden und Maven-Parameter mit Punkt in Anfuehrungszeichen setzen,
   z.B. `.\mvnw.cmd test "-Dtest=Prototyp1SucheTest"`.
 - Fuer jedes Bash-Skript unter `scripts/` gibt es eine PowerShell-Variante (`.ps1`).

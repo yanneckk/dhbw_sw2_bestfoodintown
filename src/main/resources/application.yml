@@ -2,7 +2,7 @@ spring:
   application:
     name: menumatch
   datasource:
-    url: ${MENUMATCH_DB_URL:jdbc:postgresql://localhost:5432/menumatch}
+    url: ${MENUMATCH_DB_URL:jdbc:postgresql://localhost:5433/menumatch}
     username: ${MENUMATCH_DB_USER:menumatch}
     password: ${MENUMATCH_DB_PASSWORD:menumatch}
   jpa:
