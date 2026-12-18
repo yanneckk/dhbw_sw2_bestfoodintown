@@ -63,6 +63,35 @@ curl -s -X POST http://localhost:8080/api/v1/suche -H 'Content-Type: application
 }'
 ```
 
+## Prototyp 2 - SF02 Wegermittlung mit GraphHopper
+
+Die Basis-App sendet Startstandort, Restaurant-Kennung und Wegart per `POST /api/v1/weg`. MenuMatch holt den Zielstandort
+aus der eigenen Datenbank (nur aktive Restaurants) und fragt ueber das Adapter-Muster (`weg/KartendienstSchnittstelle.java`,
+`weg/GraphHopperAdapter.java`) den selbst gehosteten GraphHopper-Server an. Eine Instanz liefert Laufwege (Profil `foot`)
+und Fahrwege (Profil `car`). Standortdaten verlassen dabei die eigenen Server nicht (A03).
+Liegt der Start mehr als 300 m vom Wegenetz entfernt (z.B. auf einem Feld oder dem See), gilt das als `kein_weg_gefunden`.
+
+```bash
+# Automatisierte Tests T07-T09 (baut das GraphHopper-Image und startet PostGIS + GraphHopper per Testcontainers)
+./mvnw test -Dtest=Prototyp2WegTest
+# -> Nachweis: nachweise/Prototyp2WegTest.md
+
+# Manuelle Vorfuehrung gegen die laufende Anwendung (Schnellstart vorher ausfuehren)
+./scripts/demo-prototyp2.sh
+
+# GraphHopper direkt abfragen (zeigt die Kartendienst-Schnittstelle S03 ohne MenuMatch)
+curl "http://localhost:8989/route?point=47.6550,9.4800&point=47.65733,9.482&profile=foot&points_encoded=false"
+```
+
+Standardmaessig nutzt GraphHopper das synthetische Strassennetz `data/osm/testnetz-friedrichshafen.osm`
+(erzeugt mit `scripts/erzeuge_testnetz.py`, jede zweite Nord-Sued-Strasse ist eine Fussgaengerzone, damit sich Lauf- und
+Fahrweg unterscheiden). Fuer echte OpenStreetMap-Daten der Innenstadt Friedrichshafen:
+
+```bash
+./scripts/osm-herunterladen.sh      # laedt die Daten ueber die Overpass API und startet GraphHopper neu
+./scripts/demo-prototyp2.sh
+```
+
 ## Demodaten (Pilotregion Friedrichshafen)
 
 Suchposition fuer alle Testfaelle: 47.6550 / 9.4800.
