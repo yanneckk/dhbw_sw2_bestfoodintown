@@ -126,4 +126,37 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!--
+            Docker Desktop on Windows: Testcontainers probes the legacy pipe npipe:////./pipe/docker_engine,
+            which is not reliably available with current Docker Desktop releases (WSL2 backend, context
+            "desktop-linux"). The engine pipe of that context is used explicitly instead.
+            Override if needed: mvnw.cmd test "-Dtestcontainers.docker.host=npipe:////./pipe/docker_engine"
+        -->
+        <profile>
+            <id>windows-docker-desktop</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <properties>
+                <testcontainers.docker.host>npipe:////./pipe/dockerDesktopLinuxEngine</testcontainers.docker.host>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <environmentVariables>
+                                <DOCKER_HOST>${testcontainers.docker.host}</DOCKER_HOST>
+                            </environmentVariables>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

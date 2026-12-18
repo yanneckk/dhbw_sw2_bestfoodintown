@@ -26,7 +26,7 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers("/basis-app/**", "/", "/css/**", "/error").permitAll()
+                        .requestMatchers("/basis-app/**", "/", "/index.html", "/css/**", "/error").permitAll()
                         .requestMatchers("/datenpflege/anmeldung").permitAll()
                         .requestMatchers("/datenpflege/**").hasRole("GASTRONOM")
                         .anyRequest().denyAll())

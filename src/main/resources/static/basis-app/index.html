@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Basis-App-Simulator - MenuMatch</title>
+    <link rel="stylesheet" href="/css/menumatch.css">
+    <link rel="stylesheet" href="basis-app.css">
+</head>
+<body>
+<header>
+    <h1>Basis-App-Simulator (BestFoodInTown)</h1>
+    <span class="klein" style="color:#dbe6f2">simuliert die Basis-App des Auftraggebers, nutzt nur die Schnittstelle S01</span>
+</header>
+<main class="simulator">
+    <section class="karte eingabe">
+        <h2>Sensoren der Basis-App</h2>
+        <div class="raster">
+            <div><label for="breite">Breite</label><input type="number" id="breite" step="0.0001" value="47.6550"></div>
+            <div><label for="laenge">Laenge</label><input type="number" id="laenge" step="0.0001" value="9.4800"></div>
+        </div>
+        <label for="blickrichtung">Blickrichtung: <span id="blickrichtungWert">0</span> Grad</label>
+        <input type="range" id="blickrichtung" min="0" max="359" value="0" style="width:100%">
+        <div class="auswahl"><label><input type="checkbox" id="kompassAktiv" checked> Kompass aktiv (aus = T04)</label></div>
+
+        <h2>Suchfilter</h2>
+        <div class="raster">
+            <div>
+                <label for="ernaehrungsart">Ernaehrungsart</label>
+                <select id="ernaehrungsart">
+                    <option value="">egal</option>
+                    <option value="vegan">vegan</option>
+                    <option value="vegetarisch">vegetarisch</option>
+                    <option value="nicht_vegetarisch">nicht vegetarisch</option>
+                </select>
+            </div>
+            <div><label for="preisMin">Preis min (EUR)</label><input type="number" id="preisMin" step="0.5" min="0"></div>
+            <div><label for="preisMax">Preis max (EUR)</label><input type="number" id="preisMax" step="0.5" min="0"></div>
+        </div>
+        <label>Allergien</label>
+        <div class="auswahl" id="allergien"></div>
+        <label>Vorlieben</label>
+        <div class="auswahl" id="vorlieben"></div>
+        <label>Abneigungen</label>
+        <div class="auswahl" id="abneigungen"></div>
+        <p>
+            <button id="suchen">Suchen (SF01)</button>
+            <select id="szenario" class="zweitrangig" style="width:auto">
+                <option value="">Testszenario laden ...</option>
+                <option value="T01">T01 vegan bis 10 EUR, Norden</option>
+                <option value="T02">T02 vegan + Erdnussallergie, Sueden</option>
+                <option value="T03">T03 Westen, kein Restaurant</option>
+                <option value="T04">T04 Kompass aus</option>
+                <option value="T05">T05 Sueden, Restaurant bei 170 Grad</option>
+            </select>
+        </p>
+    </section>
+
+    <section class="karte ausgabe">
+        <h2>Mixed-Reality-Ansicht (vereinfacht)</h2>
+        <svg id="radar" viewBox="-260 -260 520 520" role="img" aria-label="Blickfeld"></svg>
+        <div id="status"></div>
+        <div id="treffer"></div>
+        <div id="weg"></div>
+        <details>
+            <summary>Letzte Anfrage und Antwort (JSON)</summary>
+            <pre id="json"></pre>
+        </details>
+    </section>
+</main>
+<script src="basis-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+/* Layout of the Basis-App simulator */
+.simulator { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.2fr); gap: 16px; max-width: 1300px; }
+@media (max-width: 900px) { .simulator { grid-template-columns: 1fr; } }
+#radar { width: 100%; max-width: 480px; display: block; margin: 0 auto; background: #0f2236; border-radius: 50%; }
+.treffer { border: 1px solid #d8dde6; border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+.treffer h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.angebot { padding: 4px 0; border-top: 1px dashed #e3e7ee; }
+.marke { display: inline-block; font-size: 0.75rem; padding: 1px 6px; border-radius: 10px; background: #e3e7ee; margin-right: 4px; }
+.marke.hinweis { background: #fff3c4; border: 0; padding: 1px 6px; margin: 0; }
+pre { background: #0f2236; color: #d6e4f0; padding: 10px; border-radius: 4px; max-height: 420px; overflow: auto; font-size: 0.8rem; }
+#wegKarte { width: 100%; max-width: 480px; background: #f0f3f7; border: 1px solid #d8dde6; border-radius: 6px; display: block; }

@@ -14,27 +14,59 @@ GraphHopper 11 mit OSM-Daten, Spring Security mit Thymeleaf.
 
 ## Voraussetzungen
 
-- Java 21 (z.B. Eclipse Temurin 21)
-- Docker Desktop (bzw. Docker Engine mit Compose) - wird fuer PostGIS, GraphHopper und die Tests (Testcontainers) benoetigt
-- Git. Maven muss nicht installiert sein, der Maven Wrapper (`./mvnw` bzw. `mvnw.cmd` unter Windows) laedt es selbst.
+- Java 21 (z.B. Eclipse Temurin 21), `java -version` muss 21 anzeigen
+- Docker Desktop (bzw. Docker Engine mit Compose), muss laufen. Wird fuer PostGIS, GraphHopper und die Tests
+  (Testcontainers) benoetigt
+- Git. Maven muss nicht installiert sein, der Maven Wrapper laedt es selbst
 
-Unter Windows die Befehle in Git Bash ausfuehren oder `./mvnw` durch `mvnw.cmd` ersetzen.
+## Alle Nachweise auf einmal erzeugen
 
-## Schnellstart
+Fuehrt alle Tests T01-T16 (plus Zusatzfaelle Z01-Z05) aus und fasst die Berichte in
+`nachweise/ANHANG-Nachweise.md` zusammen. Die Tests starten PostGIS und GraphHopper selbst per Testcontainers,
+`docker compose` ist dafuer nicht noetig.
+
+| Linux / macOS / Git Bash | Windows PowerShell |
+|--------------------------|--------------------|
+| `./scripts/nachweise-erzeugen.sh` | `.\scripts\nachweise-erzeugen.ps1` |
+
+Falls PowerShell das Skript blockiert: einmalig `Set-ExecutionPolicy -Scope Process Bypass` in derselben Sitzung.
+
+## Schnellstart (Anwendung laufen lassen)
+
+Linux / macOS / Git Bash:
 
 ```bash
 git clone https://github.com/yanneckk/dhbw_sw2_bestfoodintown.git
 cd dhbw_sw2_bestfoodintown
-
-# 1. Infrastruktur starten: PostGIS (Port 5432) und GraphHopper (Port 8989)
-docker compose up -d --build
-
-# 2. MenuMatch starten (Port 8080), Flyway legt Schema und Demodaten an
-./mvnw spring-boot:run
+docker compose up -d --build      # PostGIS (5432) und GraphHopper (8989)
+./mvnw spring-boot:run            # MenuMatch (8080), Flyway legt Schema und Demodaten an
 ```
 
-- OpenAPI-Beschreibung (maschinenlesbar, A02): http://localhost:8080/v3/api-docs
-- Swagger UI: http://localhost:8080/swagger-ui.html
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/yanneckk/dhbw_sw2_bestfoodintown.git
+cd dhbw_sw2_bestfoodintown
+docker compose up -d --build
+.\mvnw.cmd spring-boot:run
+```
+
+- Startseite: http://localhost:8080/
+- Basis-App-Simulator: http://localhost:8080/basis-app/
+- Datenpflege: http://localhost:8080/datenpflege (`wirt@seegarten.example` / `menumatch`)
+- OpenAPI-Beschreibung (maschinenlesbar, A02): http://localhost:8080/v3/api-docs, Swagger UI: http://localhost:8080/swagger-ui.html
+
+### Hinweise fuer Windows
+
+- In PowerShell immer `.\mvnw.cmd` statt `./mvnw` verwenden und Maven-Parameter mit Punkt in Anfuehrungszeichen setzen,
+  z.B. `.\mvnw.cmd test "-Dtest=Prototyp1SucheTest"`.
+- Fuer jedes Bash-Skript unter `scripts/` gibt es eine PowerShell-Variante (`.ps1`).
+- Testcontainers verbindet sich unter Windows automatisch mit `npipe:////./pipe/dockerDesktopLinuxEngine`
+  (Maven-Profil `windows-docker-desktop` in der `pom.xml`). Damit wird der Fehler
+  "Could not find a valid Docker environment" mit aktuellen Docker-Desktop-Versionen vermieden. Bei abweichender
+  Docker-Installation laesst sich der Pfad ueberschreiben:
+  `.\mvnw.cmd test "-Dtestcontainers.docker.host=npipe:////./pipe/docker_engine"`
+  (den passenden Wert zeigt `docker context inspect --format "{{.Endpoints.docker.Host}}"`).
 
 ## Prototyp 1 - SF01 Suche und Geoabfrage
 
@@ -46,11 +78,11 @@ Allergenangaben als Hinweis markiert.
 
 ```bash
 # Automatisierte Tests T01-T06 (startet eigene PostGIS-Instanz per Testcontainers)
-./mvnw test -Dtest=Prototyp1SucheTest
+./mvnw test -Dtest=Prototyp1SucheTest          # PowerShell: .\mvnw.cmd test "-Dtest=Prototyp1SucheTest"
 # -> Nachweis: nachweise/Prototyp1SucheTest.md (Tabelle + JSON-Antworten + Messwerte Lasttest)
 
 # Manuelle Vorfuehrung gegen die laufende Anwendung (Schnellstart vorher ausfuehren)
-./scripts/demo-prototyp1.sh
+./scripts/demo-prototyp1.sh                     # PowerShell: .\scripts\demo-prototyp1.ps1
 ```
 
 Beispielanfrage:
@@ -73,11 +105,11 @@ Liegt der Start mehr als 300 m vom Wegenetz entfernt (z.B. auf einem Feld oder d
 
 ```bash
 # Automatisierte Tests T07-T09 (baut das GraphHopper-Image und startet PostGIS + GraphHopper per Testcontainers)
-./mvnw test -Dtest=Prototyp2WegTest
+./mvnw test -Dtest=Prototyp2WegTest            # PowerShell: .\mvnw.cmd test "-Dtest=Prototyp2WegTest"
 # -> Nachweis: nachweise/Prototyp2WegTest.md
 
 # Manuelle Vorfuehrung gegen die laufende Anwendung (Schnellstart vorher ausfuehren)
-./scripts/demo-prototyp2.sh
+./scripts/demo-prototyp2.sh                     # PowerShell: .\scripts\demo-prototyp2.ps1
 
 # GraphHopper direkt abfragen (zeigt die Kartendienst-Schnittstelle S03 ohne MenuMatch)
 curl "http://localhost:8989/route?point=47.6550,9.4800&point=47.65733,9.482&profile=foot&points_encoded=false"
@@ -88,7 +120,7 @@ Standardmaessig nutzt GraphHopper das synthetische Strassennetz `data/osm/testne
 Fahrweg unterscheiden). Fuer echte OpenStreetMap-Daten der Innenstadt Friedrichshafen:
 
 ```bash
-./scripts/osm-herunterladen.sh      # laedt die Daten ueber die Overpass API und startet GraphHopper neu
+./scripts/osm-herunterladen.sh      # PowerShell: .\scripts\osm-herunterladen.ps1; laedt die Daten ueber die Overpass API und startet GraphHopper neu
 ./scripts/demo-prototyp2.sh
 ```
 
@@ -103,7 +135,7 @@ Aenderung erzeugt eine neue Speisekartenversion und gleichzeitige Bearbeitungen 
 
 ```bash
 # Automatisierte Tests T10-T16 plus Anmeldung, Zugriffsschutz und Mehrbenutzerbetrieb (Z03-Z05)
-./mvnw test -Dtest=Prototyp3DatenpflegeTest
+./mvnw test -Dtest=Prototyp3DatenpflegeTest    # PowerShell: .\mvnw.cmd test "-Dtest=Prototyp3DatenpflegeTest"
 # -> Nachweis: nachweise/Prototyp3DatenpflegeTest.md
 ```
 
@@ -126,6 +158,16 @@ Datenbankstand pruefen:
 docker exec -it menumatch-postgis psql -U menumatch -d menumatch \
   -c "SELECT r.name, r.status, s.version, s.aktuell FROM restaurant r JOIN speisekarte s ON s.restaurant_id = r.id ORDER BY r.name, s.version;"
 ```
+
+## Zusatz: Basis-App-Simulator
+
+http://localhost:8080/basis-app/ simuliert die Basis-App des Auftraggebers. Die Seite nutzt ausschliesslich die
+Schnittstelle S01 (`POST /api/v1/suche`, `POST /api/v1/weg`) mit reinem HTTP und JSON, ohne Zusatzbibliothek (A01).
+Standort und Blickrichtung werden per Eingabefeld bzw. Schieberegler gesetzt ("Kompass aktiv" abwaehlen = T04),
+die Treffer erscheinen in einer vereinfachten Blickfeld-Ansicht (Kegel +-45 Grad, Ringe bis 500 m). Pro Treffer kann
+ein Lauf- oder Fahrweg abgefragt und als Verlauf gezeichnet werden. Unter "Letzte Anfrage und Antwort" steht das
+JSON fuer Screenshots. Testszenarien lassen sich direkt verlinken, z.B. http://localhost:8080/basis-app/?szenario=T01
+(T01 bis T05).
 
 ## Demodaten (Pilotregion Friedrichshafen)
 
