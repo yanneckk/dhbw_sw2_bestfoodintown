@@ -1,0 +1,44 @@
+# GraphHopper configuration for MenuMatch (SF02 - Lauf- oder Fahrweg ermitteln)
+# One instance serves both route types: profile "foot" (Laufweg) and "car" (Fahrweg).
+graphhopper:
+  datareader.file: ""
+  graph.location: /tmp/graph-cache
+
+  profiles:
+    - name: foot
+      custom_model_files: [foot.json]
+    - name: car
+      custom_model_files: [car.json]
+
+  # Contraction hierarchies are not needed for a city sized network
+  profiles_ch: []
+  profiles_lm: []
+
+  graph.encoded_values: car_access, car_average_speed, road_access, foot_access, foot_average_speed, foot_priority, foot_road_access, hike_rating, mtb_rating, foot_network, country, road_class
+  # Small networks (test data) must not be removed as "subnetworks"
+  prepare.min_network_size: 10
+  prepare.subnetworks.threads: 1
+  routing.snap_preventions_default: tunnel, bridge, ferry
+  routing.non_ch.max_waypoint_distance: 1000000
+  import.osm.ignored_highways: ""
+  graph.dataaccess.default_type: RAM_STORE
+
+server:
+  application_connectors:
+    - type: http
+      port: 8989
+      # Reachable inside the Docker network; location data never leaves own servers (A03)
+      bind_host: 0.0.0.0
+      max_request_header_size: 50k
+  request_log:
+    appenders: []
+  admin_connectors:
+    - type: http
+      port: 8990
+      bind_host: 0.0.0.0
+
+logging:
+  appenders:
+    - type: console
+      time_zone: UTC
+      log_format: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

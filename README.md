@@ -1,0 +1,83 @@
+# MenuMatch - Machbarkeitsprototypen (SE2, Projekt BestFoodInTown, Gruppe 24)
+
+Dieses Repository enthaelt die Prototypen zum Kapitel 11.6 "Machbarkeit" der Ausarbeitung *MenuMatch*.
+Die Systemfaelle sind nach ihren Kommunikationsschnittstellen gruppiert:
+
+| Prototyp | Systemfall | Schnittstellen / Technologie | Testszenarien | Code |
+|----------|------------|------------------------------|---------------|------|
+| Prototyp 1 | SF01 Suche & Geoabfrage | S01 REST/JSON (OpenAPI), PostgreSQL + PostGIS | T01-T06 | `src/main/java/de/dhbw/se2/menumatch/suche` |
+| Prototyp 2 | SF02 Wegermittlung | S01 REST/JSON, S03 GraphHopper (self-hosted, OSM) | T07-T09 | `src/main/java/de/dhbw/se2/menumatch/weg` |
+| Prototyp 3 | SF03/SF04 (+SF05) Datenpflege | S02 Weboberflaeche (Spring Security, Thymeleaf), Transaktionen PostgreSQL | T10-T16 | `src/main/java/de/dhbw/se2/menumatch/datenpflege` |
+
+Technologien (Kapitel 11.7): Java 21 (LTS), Spring Boot 4.2, REST mit JSON und OpenAPI, PostgreSQL 16 mit PostGIS 3.4,
+GraphHopper 11 mit OSM-Daten, Spring Security mit Thymeleaf.
+
+## Voraussetzungen
+
+- Java 21 (z.B. Eclipse Temurin 21)
+- Docker Desktop (bzw. Docker Engine mit Compose) - wird fuer PostGIS, GraphHopper und die Tests (Testcontainers) benoetigt
+- Git. Maven muss nicht installiert sein, der Maven Wrapper (`./mvnw` bzw. `mvnw.cmd` unter Windows) laedt es selbst.
+
+Unter Windows die Befehle in Git Bash ausfuehren oder `./mvnw` durch `mvnw.cmd` ersetzen.
+
+## Schnellstart
+
+```bash
+git clone https://github.com/yanneckk/dhbw_sw2_bestfoodintown.git
+cd dhbw_sw2_bestfoodintown
+
+# 1. Infrastruktur starten: PostGIS (Port 5432) und GraphHopper (Port 8989)
+docker compose up -d --build
+
+# 2. MenuMatch starten (Port 8080), Flyway legt Schema und Demodaten an
+./mvnw spring-boot:run
+```
+
+- OpenAPI-Beschreibung (maschinenlesbar, A02): http://localhost:8080/v3/api-docs
+- Swagger UI: http://localhost:8080/swagger-ui.html
+
+## Prototyp 1 - SF01 Suche und Geoabfrage
+
+Die Basis-App sendet Standort, Blickrichtung und Suchfilter per `POST /api/v1/suche`. MenuMatch sucht mit einer einzigen
+PostGIS-Abfrage alle aktiven Restaurants innerhalb von 500 m, deren Richtung (Azimut) hoechstens 45 Grad von der
+Blickrichtung abweicht (`suche/GeoAbfrage.java`). Danach werden die Essensangebote der aktuellen Speisekarte nach den
+Filterregeln aus Kapitel 7.3 geprueft (`suche/FilterPruefung.java`) und fehlende Preise bzw. unvollstaendige
+Allergenangaben als Hinweis markiert.
+
+```bash
+# Automatisierte Tests T01-T06 (startet eigene PostGIS-Instanz per Testcontainers)
+./mvnw test -Dtest=Prototyp1SucheTest
+# -> Nachweis: nachweise/Prototyp1SucheTest.md (Tabelle + JSON-Antworten + Messwerte Lasttest)
+
+# Manuelle Vorfuehrung gegen die laufende Anwendung (Schnellstart vorher ausfuehren)
+./scripts/demo-prototyp1.sh
+```
+
+Beispielanfrage:
+
+```bash
+curl -s -X POST http://localhost:8080/api/v1/suche -H 'Content-Type: application/json' -d '{
+  "standort": {"breite": 47.6550, "laenge": 9.4800},
+  "blickrichtung": 0,
+  "filter": {"ernaehrungsart": "vegan", "preis_max": 10, "allergien": ["erdnuesse"], "vorlieben": [], "abneigungen": []}
+}'
+```
+
+## Demodaten (Pilotregion Friedrichshafen)
+
+Suchposition fuer alle Testfaelle: 47.6550 / 9.4800.
+
+| Restaurant | Lage relativ zur Suchposition | Status | Zweck |
+|------------|-------------------------------|--------|-------|
+| Seegarten Veggie | 200 m, 0 Grad | aktiv | T01 |
+| Zeppelin Grill | 300 m, 30 Grad | aktiv | T01 (Hinweise: Preis fehlt, Allergene unvollstaendig) |
+| Hafenkiste | 200 m, 180 Grad | aktiv | T02, T05 |
+| Thai am See | 300 m, 170 Grad | aktiv | T02, T05 |
+| Weit Weg Wirtschaft | 800 m, 0 Grad | aktiv | ausserhalb der Reichweite |
+| Geschlossenes Bistro | 150 m, 0 Grad | geschlossen | nicht in der Suche, T09 |
+
+## KI-Kennzeichnung
+
+Der Programmcode dieser Prototypen wurde mit KI-Unterstuetzung (Claude, Anthropic) erstellt. Dies ist laut
+Aufgabenstellung ausschliesslich fuer Prototypen zur Pruefung der technischen Machbarkeit erlaubt. Die Prototypen wurden
+lokal ausgefuehrt und gegen die Testszenarien T01-T16 aus Kapitel 11.5 geprueft.

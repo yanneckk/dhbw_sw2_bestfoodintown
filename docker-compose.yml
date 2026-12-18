@@ -1,0 +1,49 @@
+# Infrastructure for the MenuMatch prototypes.
+#   docker compose up -d            -> PostGIS (5432) and GraphHopper (8989)
+#   docker compose --profile app up -d --build -> additionally the MenuMatch application (8080)
+services:
+  postgis:
+    image: ${POSTGIS_IMAGE:-postgis/postgis:16-3.4}
+    container_name: menumatch-postgis
+    environment:
+      POSTGRES_DB: menumatch
+      POSTGRES_USER: menumatch
+      POSTGRES_PASSWORD: menumatch
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U menumatch -d menumatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  graphhopper:
+    build: ./graphhopper
+    container_name: menumatch-graphhopper
+    environment:
+      # Default: synthetic test network. Real data: see scripts/osm-herunterladen.sh
+      OSM_DATEI: /data/osm/${OSM_DATEI:-testnetz-friedrichshafen.osm}
+    volumes:
+      - ./data/osm:/data/osm:ro
+    ports:
+      - "8989:8989"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8989' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  menumatch:
+    profiles: ["app"]
+    build: .
+    container_name: menumatch-app
+    environment:
+      MENUMATCH_DB_URL: jdbc:postgresql://postgis:5432/menumatch
+      MENUMATCH_GRAPHHOPPER_URL: http://graphhopper:8989
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgis:
+        condition: service_healthy
+      graphhopper:
+        condition: service_healthy

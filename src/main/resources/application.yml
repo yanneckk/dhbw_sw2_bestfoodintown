@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: menumatch
+  datasource:
+    url: ${MENUMATCH_DB_URL:jdbc:postgresql://localhost:5432/menumatch}
+    username: ${MENUMATCH_DB_USER:menumatch}
+    password: ${MENUMATCH_DB_PASSWORD:menumatch}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    # Schema plus demo data of the pilot region (disable demo data with MENUMATCH_FLYWAY_LOCATIONS=classpath:db/migration)
+    locations: ${MENUMATCH_FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+  jackson:
+    # JSON field names follow the UML interface design (e.g. restaurant_kennung, preis_max)
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: always
+
+server:
+  port: ${MENUMATCH_PORT:8080}
+
+menumatch:
+  suche:
+    reichweite-meter: 500
+    halbes-blickfeld-grad: 45
+  kartendienst:
+    # Self-hosted GraphHopper (decision E04)
+    basis-url: ${MENUMATCH_GRAPHHOPPER_URL:http://localhost:8989}
+    # Start points farther away from the road network count as "kein Weg gefunden" (e.g. start in a field)
+    max-anbindung-meter: 300
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  paths-to-match: /api/**
+
+logging:
+  level:
+    # Request bodies (user locations) must never be logged (A03, DSGVO)
+    org.springframework.web: INFO
