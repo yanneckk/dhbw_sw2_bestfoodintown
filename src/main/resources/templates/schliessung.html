@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MenuMatch - Schliessung bestaetigen</title>
+    <link rel="stylesheet" th:href="@{/css/menumatch.css}">
+</head>
+<body>
+<header th:replace="~{fragmente :: kopf}"></header>
+<main style="max-width: 600px">
+    <div class="karte">
+        <h2>Schliessung bestaetigen (SF04)</h2>
+        <div class="fehler" th:if="${korrekturhinweise != null}">
+            <ul><li th:each="k : ${korrekturhinweise}" th:text="${k}"></li></ul>
+        </div>
+        <p>Soll <strong th:text="${restaurant.name}"></strong> (<span th:text="${restaurant.adresse}"></span>)
+            dauerhaft geschlossen werden? Das Restaurant erscheint danach nicht mehr in der Suche.</p>
+        <form th:action="@{/datenpflege/{id}/schliessen(id=${restaurant.id})}" method="post">
+            <label class="auswahl"><input type="checkbox" name="bestaetigt" value="true"> Ja, dauerhaft schliessen</label>
+            <p>
+                <button type="submit" class="gefahr">Schliessung bestaetigen</button>
+                <a class="knopf zweitrangig" th:href="@{/datenpflege}">Abbrechen</a>
+            </p>
+        </form>
+    </div>
+</main>
+</body>
+</html>

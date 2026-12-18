@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MenuMatch - Anmeldung Gastronom</title>
+    <link rel="stylesheet" th:href="@{/css/menumatch.css}">
+</head>
+<body>
+<header><h1>MenuMatch Datenpflege</h1></header>
+<main style="max-width: 420px">
+    <div class="karte">
+        <h2>Anmeldung</h2>
+        <div class="fehler" th:if="${param.fehler}">Anmeldung fehlgeschlagen. E-Mail oder Passwort ist falsch, der Zugang bleibt gesperrt.</div>
+        <div class="meldung" th:if="${param.abgemeldet}">Sie wurden abgemeldet.</div>
+        <form th:action="@{/datenpflege/anmeldung}" method="post">
+            <label for="email">E-Mail</label>
+            <input type="email" id="email" name="email" required autofocus>
+            <label for="passwort">Passwort</label>
+            <input type="password" id="passwort" name="passwort" required>
+            <p><button type="submit">Anmelden</button></p>
+        </form>
+        <p class="klein">Demo-Zugang: wirt@seegarten.example / menumatch</p>
+    </div>
+</main>
+</body>
+</html>

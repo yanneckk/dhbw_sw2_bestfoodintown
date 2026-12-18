@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MenuMatch - Restaurant</title>
+    <link rel="stylesheet" th:href="@{/css/menumatch.css}">
+</head>
+<body>
+<header th:replace="~{fragmente :: kopf}"></header>
+<main>
+    <h2 th:text="${restaurantId == null} ? 'Restaurant anlegen (SF03)' : 'Restaurant und Speisekarte bearbeiten (SF04)'"></h2>
+
+    <div class="fehler" th:if="${!korrekturhinweise.isEmpty()}" id="korrekturhinweise">
+        Nicht gespeichert, bitte korrigieren:
+        <ul><li th:each="k : ${korrekturhinweise}" th:text="${k}"></li></ul>
+    </div>
+
+    <form th:action="${restaurantId == null} ? @{/datenpflege/neu} : @{/datenpflege/{id}(id=${restaurantId})}"
+          th:object="${formular}" method="post">
+        <input type="hidden" th:field="*{version}">
+
+        <div class="karte">
+            <h3>Grunddaten</h3>
+            <div class="raster">
+                <div><label>Name *</label><input type="text" th:field="*{name}" maxlength="100"></div>
+                <div><label>Adresse *</label><input type="text" th:field="*{adresse}" maxlength="200"></div>
+                <div><label>Breite (Dezimalgrad) *</label><input type="text" th:field="*{breite}" placeholder="47.6550"></div>
+                <div><label>Laenge (Dezimalgrad) *</label><input type="text" th:field="*{laenge}" placeholder="9.4800"></div>
+            </div>
+            <label>Oeffnungszeiten *</label>
+            <input type="text" th:field="*{oeffnungszeiten}" placeholder="Mo-Fr 11:00-22:00, Sa 12:00-23:00">
+            <label>Bezeichnung der Speisekarte *</label>
+            <input type="text" th:field="*{speisekarteBezeichnung}" maxlength="100">
+        </div>
+
+        <div class="karte" th:each="angebot, stat : *{angebote}">
+            <h3 th:text="'Essensangebot ' + ${stat.count}"></h3>
+            <div class="raster">
+                <div><label>Bezeichnung *</label><input type="text" th:field="*{angebote[__${stat.index}__].bezeichnung}" maxlength="100"></div>
+                <div>
+                    <label>Ernaehrungsart *</label>
+                    <select th:field="*{angebote[__${stat.index}__].ernaehrungsart}">
+                        <option value="">- bitte waehlen -</option>
+                        <option th:each="art : ${ernaehrungsarten}" th:value="${art.name()}" th:text="${art.code().replace('_', ' ')}"></option>
+                    </select>
+                </div>
+                <div><label>Preis in EUR (optional)</label><input type="text" th:field="*{angebote[__${stat.index}__].preis}" placeholder="9.90"></div>
+            </div>
+            <label>Beschreibung (optional)</label>
+            <input type="text" th:field="*{angebote[__${stat.index}__].beschreibung}" maxlength="500">
+            <label>Allergene (14 Hauptallergene nach LMIV)</label>
+            <div class="auswahl">
+                <label th:each="allergen : ${allergene}">
+                    <input type="checkbox" th:field="*{angebote[__${stat.index}__].allergene}" th:value="${allergen.name()}">
+                    <span th:text="${allergen.bezeichnung}"></span>
+                </label>
+            </div>
+            <div class="auswahl" style="margin-top: 6px">
+                <label><input type="checkbox" th:field="*{angebote[__${stat.index}__].allergenangabeVollstaendig}">
+                    Allergenangabe vollstaendig (sonst Hinweis "unvollstaendig")</label>
+            </div>
+            <label>Merkmale (Merkmalskatalog)</label>
+            <div class="auswahl">
+                <label th:each="m : ${merkmale}">
+                    <input type="checkbox" th:field="*{angebote[__${stat.index}__].merkmale}" th:value="${m.key}">
+                    <span th:text="${m.value}"></span>
+                </label>
+            </div>
+        </div>
+
+        <p>
+            <button type="submit">Speichern</button>
+            <button type="submit" name="weitereZeile" value="1" class="zweitrangig">Weiteres Essensangebot</button>
+            <a class="knopf zweitrangig" th:href="@{/datenpflege}">Abbrechen</a>
+            <a class="knopf gefahr" th:if="${restaurantId != null}" th:href="@{/datenpflege/{id}/schliessen(id=${restaurantId})}">Dauerhaft schliessen</a>
+        </p>
+        <p class="klein">Leere Zeilen werden ignoriert. Fehlen Preis oder vollstaendige Allergenangaben, wird das Angebot trotzdem gespeichert und mit einem Hinweis markiert.</p>
+    </form>
+</main>
+</body>
+</html>

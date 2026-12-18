@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>MenuMatch - Restaurant-Uebersicht</title>
+    <link rel="stylesheet" th:href="@{/css/menumatch.css}">
+</head>
+<body>
+<header th:replace="~{fragmente :: kopf}"></header>
+<main>
+    <div class="meldung" th:if="${meldung}" th:text="${meldung}" id="meldung"></div>
+    <div class="hinweis" th:if="${hinweise != null and !hinweise.isEmpty()}" id="hinweise">
+        Gespeichert mit Hinweisen (werden in der Suche am Gericht angezeigt):
+        <ul><li th:each="h : ${hinweise}" th:text="${h}"></li></ul>
+    </div>
+    <div class="karte">
+        <h2>Eigene Restaurants (<span th:text="${gastronom}"></span>)</h2>
+        <table>
+            <thead><tr><th>Name</th><th>Adresse</th><th>Status</th><th>Speisekarte</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${restaurants}">
+                <td th:text="${r.name}"></td>
+                <td th:text="${r.adresse}"></td>
+                <td><span th:class="'status-' + ${r.status}" th:text="${r.status == T(de.dhbw.se2.menumatch.domain.RestaurantStatus).AKTIV} ? 'aktiv' : 'geschlossen'"></span></td>
+                <td th:with="karte=${r.aktuelleSpeisekarte().orElse(null)}">
+                    <span th:if="${karte != null}" th:text="${karte.bezeichnung + ' (Version ' + karte.version + ', ' + karte.angebote.size() + ' Angebote)'}"></span>
+                </td>
+                <td>
+                    <a class="knopf zweitrangig" th:if="${r.status.name() == 'AKTIV'}" th:href="@{/datenpflege/{id}(id=${r.id})}">Bearbeiten</a>
+                </td>
+            </tr>
+            <tr th:if="${restaurants.isEmpty()}"><td colspan="5">Noch keine Restaurants angelegt.</td></tr>
+            </tbody>
+        </table>
+        <p><a class="knopf" th:href="@{/datenpflege/neu}">Neues Restaurant anlegen</a></p>
+    </div>
+</main>
+</body>
+</html>

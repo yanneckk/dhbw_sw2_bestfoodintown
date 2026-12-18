@@ -1,0 +1,25 @@
+/* Minimal styling for the Gastronom dialogs and the Basis-App simulator */
+* { box-sizing: border-box; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #f5f6f8; color: #1d2430; }
+header { background: #1f4e79; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+header a, header button { color: #fff; }
+main { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+h1 { font-size: 1.4rem; margin: 0; }
+h2 { font-size: 1.2rem; }
+.karte { background: #fff; border: 1px solid #d8dde6; border-radius: 6px; padding: 16px 20px; margin-bottom: 16px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e7ee; vertical-align: top; }
+label { display: block; font-weight: 600; margin: 8px 0 2px; }
+input[type=text], input[type=email], input[type=password], input[type=number], select, textarea { width: 100%; padding: 6px 8px; border: 1px solid #b9c1cd; border-radius: 4px; font: inherit; }
+.raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 16px; }
+.auswahl { display: flex; flex-wrap: wrap; gap: 2px 14px; font-weight: normal; }
+.auswahl label { font-weight: normal; display: inline-flex; gap: 4px; margin: 0; }
+button, .knopf { background: #1f4e79; color: #fff; border: 0; border-radius: 4px; padding: 8px 14px; font: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+button.zweitrangig, .knopf.zweitrangig { background: #e3e7ee; color: #1d2430; }
+button.gefahr, .knopf.gefahr { background: #b3261e; }
+.meldung { background: #e6f4ea; border: 1px solid #9ccfa8; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; }
+.hinweis { background: #fff8e1; border: 1px solid #f0d27a; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; }
+.fehler { background: #fdecea; border: 1px solid #f1a7a1; padding: 10px 14px; border-radius: 4px; margin-bottom: 12px; }
+.status-AKTIV { color: #1e7b34; font-weight: 600; }
+.status-GESCHLOSSEN { color: #b3261e; font-weight: 600; }
+.klein { font-size: 0.85rem; color: #5b6575; }

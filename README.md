@@ -92,6 +92,41 @@ Fahrweg unterscheiden). Fuer echte OpenStreetMap-Daten der Innenstadt Friedrichs
 ./scripts/demo-prototyp2.sh
 ```
 
+## Prototyp 3 - SF03/SF04 (+SF05) Datenpflege
+
+Gastronomen melden sich ueber eine serverseitig gerenderte Weboberflaeche (Thymeleaf) mit E-Mail und Passwort an
+(Spring Security, BCrypt, CSRF-Schutz). Der Dialogablauf entspricht Abbildung 9: Anmeldung -> Restaurant-Uebersicht ->
+Restaurant anlegen (SF03) / bearbeiten (SF04) -> Schliessung bestaetigen. Die Pruefung der Angaben (SF05) liegt zentral in
+`datenpflege/AngabenPruefung.java`. Jede Speicherung laeuft in genau einer Datenbanktransaktion
+(`datenpflege/DatenpflegeService.java`): bei fehlenden oder ungueltigen Pflichtangaben wird nichts gespeichert, jede
+Aenderung erzeugt eine neue Speisekartenversion und gleichzeitige Bearbeitungen werden per Optimistic Locking erkannt.
+
+```bash
+# Automatisierte Tests T10-T16 plus Anmeldung, Zugriffsschutz und Mehrbenutzerbetrieb (Z03-Z05)
+./mvnw test -Dtest=Prototyp3DatenpflegeTest
+# -> Nachweis: nachweise/Prototyp3DatenpflegeTest.md
+```
+
+Manuelle Vorfuehrung im Browser (Schnellstart vorher ausfuehren):
+
+1. http://localhost:8080/datenpflege oeffnen und mit `wirt@seegarten.example` / `menumatch` anmelden
+   (zweiter Gastronom: `koch@hafenkiste.example` / `menumatch`)
+2. **T10** "Neues Restaurant anlegen", z.B. Breite `47.6560`, Laenge `9.4810`, Oeffnungszeiten `Mo-So 11:00-22:00`,
+   ein Gericht mit Ernaehrungsart. Danach `./scripts/demo-prototyp1.sh` bzw. eine Suche mit Blickrichtung 30 Grad: das
+   Restaurant ist sofort auffindbar
+3. **T11** Restaurant mit Name `Seegarten Veggie` und Adresse `Karlstrasse 10, 88045 Friedrichshafen` anlegen -> Hinweis
+4. **T12** Oeffnungszeiten leer lassen -> Korrekturhinweis, nichts gespeichert
+5. **T13** Bestehendes Restaurant bearbeiten, Preis aendern und ein Gericht ohne Preis ergaenzen -> neue Version, Hinweis
+6. **T14 / T16** Preis `0` bzw. `-3.50` eintragen -> Korrekturhinweis, alter Stand bleibt
+7. **T15** "Dauerhaft schliessen" und bestaetigen -> Restaurant erscheint nicht mehr in der Suche
+
+Datenbankstand pruefen:
+
+```bash
+docker exec -it menumatch-postgis psql -U menumatch -d menumatch \
+  -c "SELECT r.name, r.status, s.version, s.aktuell FROM restaurant r JOIN speisekarte s ON s.restaurant_id = r.id ORDER BY r.name, s.version;"
+```
+
 ## Demodaten (Pilotregion Friedrichshafen)
 
 Suchposition fuer alle Testfaelle: 47.6550 / 9.4800.

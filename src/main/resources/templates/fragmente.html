@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="kopf">
+    <h1>MenuMatch Datenpflege</h1>
+    <form th:action="@{/datenpflege/abmelden}" method="post" style="margin: 0">
+        <a th:href="@{/datenpflege}" style="margin-right: 12px">Restaurant-Uebersicht</a>
+        <button type="submit" class="zweitrangig">Abmelden</button>
+    </form>
+</header>
+</body>
+</html>
